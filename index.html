@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anno Klassik</title>
+<meta name="description" content="Klassische Musik hören und auf der eigenen Zeitleiste einordnen. Für mehrere Handys.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* Die Zeitleiste ist eine senkrechte Notenlinie, jede Karte hängt als Note daran. Farbe = Epoche. */
+:root{--bg:#e4ece8;--card:#fbfdfc;--ink:#12241d;--mute:#50655c;--line:#b9c9c1;--act:#b5321c;--onact:#fff;--soft:#d5e1db;--e1:#8a5a00;--e2:#1c6a8c;--e3:#a02f57;--e4:#4c4aa8;--ok:#1b6e45;--disp:"Young Serif",Georgia,serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1a16;--card:#182822;--ink:#edf4f0;--mute:#9fb4aa;--line:#385046;--act:#ff8468;--onact:#2a0a03;--soft:#21352d;--e1:#e2ae4b;--e2:#74c0e0;--e3:#f08fb1;--e4:#aeacff;--ok:#74d3a2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,64px)}h2{font-size:28px}h3{font-size:20px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+main{overflow-x:clip;max-width:620px;margin:0 auto;padding:20px 16px 150px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:13px}
+.mute{color:var(--mute)}.small{font-size:14.5px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:11px 16px;min-height:48px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--act);border-color:var(--act);color:var(--onact)}.btn.wide{width:100%}.btn.sm{min-height:44px;padding:8px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}.btn.on{border-color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
+input,select{font-weight:400;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%;min-width:0}
+label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.code{font-family:var(--disp);font-size:44px;letter-spacing:.12em;line-height:1}
+.qr{width:200px;background:#fff;border-radius:10px;padding:8px;line-height:0}.qr svg{width:100%;height:auto}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.chips{display:inline-flex;gap:4px;vertical-align:middle}.chips i{width:13px;height:13px;border-radius:50%;background:var(--act)}
+.score{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.score div{flex:none;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14.5px;border:2px solid transparent}.score .now{border-color:var(--act)}.score b{display:block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{position:relative;padding-left:34px;display:flex;flex-direction:column;gap:8px}
+.tl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 5px)}
+.note{position:relative;background:var(--card);border-radius:12px;padding:11px 14px;display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center}
+.note::before{content:"";position:absolute;left:-33px;top:50%;width:21px;height:15px;border-radius:50%;background:var(--c);transform:translateY(-50%) rotate(-20deg)}
+.note .y{font-family:var(--disp);font-size:27px;color:var(--c)}.note b{display:block;line-height:1.25}.note.new{box-shadow:0 0 0 2.5px var(--c)}
+.gap{border:2px dashed var(--line);background:transparent;border-radius:12px;min-height:48px;width:100%;cursor:pointer;font-weight:600;color:var(--mute);font-size:15px;padding:8px}
+.gap.sel{border:2px solid var(--act);background:var(--act);color:var(--onact)}.gap.fix{border-style:solid;border-color:var(--ink);color:var(--ink);cursor:default}.gap:disabled{cursor:default}
+.play{display:flex;gap:14px;align-items:center}.play button{flex:none;width:68px;height:68px;border-radius:50%;border:0;background:var(--act);color:var(--onact);cursor:pointer;display:grid;place-items:center}
+.play svg{width:28px;height:28px;fill:currentColor}.pb{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:7px}.pb i{display:block;height:100%;width:0;background:var(--act)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts .btn{padding:8px;overflow-wrap:anywhere}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.bar>div{max-width:588px;margin:auto;display:flex;gap:8px}.bar .pri{flex:1}
+.warn{background:var(--soft);border-radius:10px;padding:11px 14px;font-size:15px}
+.big{font-family:var(--disp);font-size:72px;line-height:1}
+.good{color:var(--ok)}.bad{color:var(--act)}ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}details>div{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.li{border-top:1px solid var(--line);padding-top:10px}
+a{color:inherit}
+@media (prefers-reduced-motion:no-preference){.note.new{animation:in .35s ease-out}@keyframes in{from{transform:translateX(24px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"><main><h1>Anno Klassik</h1><p class="mute">Wird geladen …</p></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+"use strict";
+/* ---------- Stücke: [Datei auf Wikimedia Commons, Komponist, Titel, Jahr der Fertigstellung, 1 = ungefähr] ---------- */
+const PIECES=[
+["Flow, my tears.ogg","John Dowland","Flow, my tears",1600],
+["Orfeo - Toccata.ogg","Claudio Monteverdi","L’Orfeo: Toccata",1607],
+["Michael Praetorius - Es ist ein' Ros' entsprungen.ogg","Michael Praetorius","Es ist ein Ros entsprungen (Chorsatz)",1609],
+["Monteverdi - Lamento della Ninfa.ogg","Claudio Monteverdi","Lamento della ninfa",1638],
+["Saul was verfolgst du mich 1928.ogg","Heinrich Schütz","Saul, was verfolgst du mich",1650],
+["Purcell ode. 1 sinfonia.ogg","Henry Purcell","Welcome to all the pleasures: Sinfonia",1683],
+["Canon and Gigue in D.ogg","Johann Pachelbel","Kanon und Gigue D-Dur",1690,1],
+["Charpentier, Te Deum (Prelude).ogg","Marc-Antoine Charpentier","Te Deum: Prélude",1690,1],
+["3-George Frideric Handel - Water Music Suite in F major (Allegro-Andante-Allegro) HWV348.ogg","Georg Friedrich Händel","Wassermusik: Suite F-Dur",1717],
+["JOHN MICHEL CELLO-J S BACH CELLO SUITE 1 in G Prelude.ogg","Johann Sebastian Bach","Cellosuite Nr. 1: Prélude",1720,1],
+["Bach - Brandenburg Concerto No. 3 - 3. Allegro.ogg","Johann Sebastian Bach","Brandenburgisches Konzert Nr. 3: Allegro",1721],
+["Albinoni, Concerto for Oboe and Strings No. 2 in D minor, Op. 9, II. Adagio.ogg","Tomaso Albinoni","Oboenkonzert d-Moll op. 9 Nr. 2: Adagio",1722],
+["Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg","Johann Sebastian Bach","Jesus bleibet meine Freude",1723],
+["Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga","Antonio Vivaldi","Die vier Jahreszeiten: Der Frühling",1725],
+["10 - Vivaldi Winter mvt 1 Allegro non molto - John Harrison violin.ogg","Antonio Vivaldi","Die vier Jahreszeiten: Der Winter",1725],
+["Air (Bach).ogg","Johann Sebastian Bach","Air aus der Orchestersuite Nr. 3",1730,1],
+["Bach, Goldberg Variations, Aria (Musopen version).ogg","Johann Sebastian Bach","Goldberg-Variationen: Aria",1741],
+["Handel - messiah - 44 hallelujah.ogg","Georg Friedrich Händel","Messias: Hallelujah",1741],
+["Mozart, The Marriage of Figaro (overture).ogg","Wolfgang Amadeus Mozart","Die Hochzeit des Figaro: Ouvertüre",1786],
+["Mozart - Eine kleine Nachtmusik - 1. Allegro.ogg","Wolfgang Amadeus Mozart","Eine kleine Nachtmusik: Allegro",1787],
+["Wolfgang Amadeus Mozart - Symphony 40 g-moll - 1. Molto allegro.ogg","Wolfgang Amadeus Mozart","Sinfonie Nr. 40: Molto allegro",1788],
+["Clementi, Sonatina N.1 - 1 Mov. Allegro.ogg","Muzio Clementi","Sonatine op. 36 Nr. 1: Allegro",1797],
+["Beethoven, Sonata No. 8 in C Minor Pathetique, Op. 13 - III. Rondo - Allegro.ogg","Ludwig van Beethoven","Klaviersonate „Pathétique“: Rondo",1798],
+["Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg","Ludwig van Beethoven","Mondscheinsonate: Adagio sostenuto",1801],
+["Beethoven - Coriolan Overture, Op. 62 (Musopen Symphony).flac","Ludwig van Beethoven","Coriolan-Ouvertüre",1807],
+["Ludwig van Beethoven - Symphonie 5 c-moll - 1. Allegro con brio.ogg","Ludwig van Beethoven","Sinfonie Nr. 5: Allegro con brio",1808],
+["Ludwig van Beethoven - symphony no. 6 in f major 'pastoral', op. 68 - iii. allegro.ogg","Ludwig van Beethoven","Sinfonie Nr. 6 „Pastorale“: 3. Satz",1808],
+["Beethoven Op. 73 - 3 Rondo.ogg","Ludwig van Beethoven","Klavierkonzert Nr. 5: Rondo",1809],
+["Fur Elise.ogg","Ludwig van Beethoven","Für Elise",1810],
+["Beethoven - Egmont Overture, Op. 84 (Musopen Symphony).flac","Ludwig van Beethoven","Egmont-Ouvertüre",1810],
+["Schubert Symphony No. 8 'Unfinished' - 1- Allegro moderato in B minor.ogg","Franz Schubert","Sinfonie h-Moll „Unvollendete“: 1. Satz",1822],
+["Franz Schubert - Octet - 1. Adagio - Allegro.ogg","Franz Schubert","Oktett F-Dur: 1. Satz",1824],
+["Ode to Joy.ogg","Ludwig van Beethoven","Ode an die Freude (Sinfonie Nr. 9)",1824],
+["Franz Schubert - sonata in b flat, d. 960 - i. molto moderato.ogg","Franz Schubert","Klaviersonate B-Dur D 960: 1. Satz",1828],
+["William Tell Overture.ogg","Gioachino Rossini","Wilhelm Tell: Ouvertüre",1829],
+["Mendelssohn - Hebrides Overture Fingal's Cave.ogg","Felix Mendelssohn Bartholdy","Die Hebriden",1830],
+["Chopin Nocturne No. 2 in E Flat Major, Op. 9.ogg","Frédéric Chopin","Nocturne Es-Dur op. 9 Nr. 2",1832],
+["Felix Mendelssohn - symphony no. 4 in a major 'italian', op. 90 - i. allegro vivace.ogg","Felix Mendelssohn Bartholdy","Italienische Sinfonie: Allegro vivace",1833],
+["Donizetti - Melba - Del ciel clemente un riso (Lucia di Lammermoor, air de la folie) - 1904.ogg","Gaetano Donizetti","Lucia di Lammermoor: Wahnsinnsarie",1835],
+["Frederic Chopin - ballade no. 1 in g minor, op. 23.ogg","Frédéric Chopin","Ballade Nr. 1 g-Moll",1835],
+["Robert Schumann - scenes from childhood, op. 15 - vii. dreaming.ogg","Robert Schumann","Kinderszenen: Träumerei",1838],
+["Berlioz - roman carnival overture, op. 9.ogg","Hector Berlioz","Der römische Karneval",1844],
+["Felix Mendelssohn - Violinkonzert e-moll - 3. Allegro molto vivace.ogg","Felix Mendelssohn Bartholdy","Violinkonzert e-Moll: Finale",1844],
+["Schumann - Piano Concerto in A minor Op.54 - I. Allegro.ogg","Robert Schumann","Klavierkonzert a-Moll: 1. Satz",1845],
+["Marche Hongroise - U.S. Marine Band.ogg","Hector Berlioz","Fausts Verdammnis: Ungarischer Marsch",1846],
+["Franz Liszt - Second Hungarian Rhapsody.ogg","Franz Liszt","Ungarische Rhapsodie Nr. 2",1847],
+["Lucrezia Bori, Giuseppe Verdi, Ah! fors' e lui (La traviata).ogg","Giuseppe Verdi","La traviata: Ah, fors’è lui",1853],
+["Richard Wagner - Ride of the Valkyries.ogg","Richard Wagner","Walkürenritt",1856],
+["Richard Wagner - Tristan und Isolde - Vorspiel.ogg","Richard Wagner","Tristan und Isolde: Vorspiel",1859],
+["Richard Wagner - die meistersinger von nurnberg - overture.ogg","Richard Wagner","Die Meistersinger von Nürnberg: Vorspiel",1862],
+["Camille Saint-Saens - introduction et rondo capriccioso, op. 28.ogg","Camille Saint-Saëns","Introduction et Rondo capriccioso",1863],
+["Smetana - Bartered Bride overture.ogg","Bedřich Smetana","Die verkaufte Braut: Ouvertüre",1866],
+["Strauss, An der schönen blauen Donau.ogg","Johann Strauss (Sohn)","An der schönen blauen Donau",1866],
+["Johann Strauss - G'schichten aus dem Wienerwald, Op.325.ogg","Johann Strauss (Sohn)","G’schichten aus dem Wienerwald",1868],
+["Edvard Grieg - piano concerto in a minor, op. 16 - i. allegro molto moderato.ogg","Edvard Grieg","Klavierkonzert a-Moll: 1. Satz",1868],
+["Johannes Brahms - Ungarischer Tanz 5 g-moll.ogg","Johannes Brahms","Ungarischer Tanz Nr. 5",1869],
+["Marie Rappold performing O Patria Mia from Aida.ogg","Giuseppe Verdi","Aida: O patria mia",1871],
+["Camille Saint-Saens - cello concerto no. 1 in a minor, op. 33 - i. allegro non troppo.ogg","Camille Saint-Saëns","Cellokonzert Nr. 1: 1. Satz",1872],
+["Modest Mussorgsky - pictures at an exhibition - promenade - moderato non tanto, pesante.ogg","Modest Mussorgski","Bilder einer Ausstellung: Promenade",1874],
+["Smetana, Má vlast - Vltava - The Moldau.ogg","Bedřich Smetana","Die Moldau",1874],
+["Carmen - Prelude to Act 1.ogg","Georges Bizet","Carmen: Vorspiel",1875],
+["Musopen - In the Hall Of The Mountain King.ogg","Edvard Grieg","In der Halle des Bergkönigs",1875],
+["Brahms, Symphony No. 1 in C Minor, Op. 68 - I. Un poco sostenuto - Allegro.ogg","Johannes Brahms","Sinfonie Nr. 1: 1. Satz",1876],
+["Finale Tchaikovsky Symphony No 4.ogg","Pjotr Tschaikowski","Sinfonie Nr. 4: Finale",1878],
+["Pyotr Ilyich Tchaikovsky - 1812 overture.ogg","Pjotr Tschaikowski","Ouvertüre 1812",1880],
+["Alexander Borodin - In The Steppes Of Central Asia.ogg","Alexander Borodin","Eine Steppenskizze aus Mittelasien",1880],
+["Giacomo Puccini - Preludio Sinfonico.ogg","Giacomo Puccini","Preludio sinfonico",1882],
+["Brahms, Symphony No. 3 in F Major, Op. 90 - III. Poco allegretto.ogg","Johannes Brahms","Sinfonie Nr. 3: Poco allegretto",1883],
+["Brahms, Symphony No. 4 in E Minor, Op. 98 - I. Allegro Non Troppo.ogg","Johannes Brahms","Sinfonie Nr. 4: 1. Satz",1885],
+["Camille Saint-Saëns - The Carnival of the Animals.ogg","Camille Saint-Saëns","Karneval der Tiere",1886],
+["Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg","Erik Satie","Gymnopédie Nr. 1",1888],
+["Rimsky-Korsakov. Scheherazade, Symphonic Suite, Op. 35 - 04 Festival At Baghdad The Sea.ogg","Nikolai Rimski-Korsakow","Scheherazade: Finale",1888],
+["Antonin Dvorak - carnival overture, op. 92.ogg","Antonín Dvořák","Karneval-Ouvertüre",1891],
+["Sergei Rachmaninoff performs Rachmaninoff's Prelude in C sharp minor, Op. 3.ogg","Sergei Rachmaninow","Prélude cis-Moll op. 3 Nr. 2",1892],
+["Isaac Albeniz - suite espanola op. 47 - leyenda.ogg","Isaac Albéniz","Asturias (Leyenda)",1892],
+["Antonin Dvorak - symphony no. 9 in e minor 'from the new world', op. 95 - ii. largo.ogg","Antonín Dvořák","Sinfonie „Aus der Neuen Welt“: Largo",1893],
+["Antonin Dvorak - symphony no. 9 in e minor 'from the new world', op. 95 - iv. allegro con fuoco.ogg","Antonín Dvořák","Sinfonie „Aus der Neuen Welt“: Finale",1893],
+["20091104 Awadagin Pratt - Scriabin, Étude Op. 8 No. 12.ogg","Alexander Skrjabin","Étude dis-Moll op. 8 Nr. 12",1894],
+["Dvorak - Cello Concerto - 1. Allegro.ogg","Antonín Dvořák","Cellokonzert h-Moll: 1. Satz",1895],
+["Also Sprach Zarathustra - Einleitung.ogg","Richard Strauss","Also sprach Zarathustra: Einleitung",1896],
+["Enrico Caruso - Nellie Melba - La bohème - O soave fanciulla (restored).ogg","Giacomo Puccini","La Bohème: O soave fanciulla",1896],
+["Apprentice.ogg","Paul Dukas","Der Zauberlehrling",1897],
+["Alexander Glazunov - chant du menestrel, op. 71.ogg","Alexander Glasunow","Chant du ménestrel",1900],
+["Pomp and Circumstance.ogg","Edward Elgar","Pomp and Circumstance Nr. 1",1901],
+["Jean Sibelius - Valse Triste.ogg","Jean Sibelius","Valse triste",1903],
+["Clair de lune (Claude Debussy) Suite bergamasque.ogg","Claude Debussy","Clair de lune",1905],
+["Schoenberg Quartet No. 2 4th movement.OGG","Arnold Schönberg","Streichquartett Nr. 2: 4. Satz",1908],
+["Holst First Suite March.ogg","Gustav Holst","Erste Suite in Es: Marsch",1909],
+["La Cathédrale engloutie - Claude Debussy - performed by Ivan Ilic.ogg","Claude Debussy","La cathédrale engloutie",1910],
+["Debussy - Syrinx.ogg","Claude Debussy","Syrinx",1913],
+["Alexander Scriabin - prelude no. 1, op. 67.ogg","Alexander Skrjabin","Prélude op. 67 Nr. 1",1913],
+["Holst- mars.ogg","Gustav Holst","Die Planeten: Mars",1914],
+["Holst The Planets Jupiter.ogg","Gustav Holst","Die Planeten: Jupiter",1914],
+["Intermezzo from Goyescas - U.S. Marine Band.ogg","Enrique Granados","Goyescas: Intermezzo",1915],
+["Frances Alda, O mio babbino caro (Gianni Schicchi).ogg","Giacomo Puccini","Gianni Schicchi: O mio babbino caro",1918],
+["Edward Elgar - cello concerto in e minor, op. 85 - iv. allegro.ogg","Edward Elgar","Cellokonzert e-Moll: Finale",1919],
+["US Marine Band Rhapsody in Blue.oga","George Gershwin","Rhapsody in Blue",1924],
+["Bolero-Maurice Ravel-1930.ogg","Maurice Ravel","Boléro",1928],
+["Krzysztof Meyer - String Quartet No. 6 (1-3) 1981.ogg","Krzysztof Meyer","Streichquartett Nr. 6",1981]
+].map(p=>({f:p[0],c:p[1],t:p[2],y:p[3],ca:!!p[4]}));
+
+/* ---------- Grundlagen ---------- */
+const BROKER="wss://broker.hivemq.com:8884/mqtt",ROOT="annoklassik/v1/",MAXCHIP=5,NOW=new Date().getFullYear();
+const app=document.getElementById("app"),audio=new Audio();audio.preload="none";
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rid=n=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ",r=crypto.getRandomValues(new Uint32Array(n));return[...r].map(x=>a[x%a.length]).join("")};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("ak-"+k))??d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem("ak-"+k):localStorage.setItem("ak-"+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let pid=store.get("pid",null);if(!pid){pid=rid(12);store.set("pid",pid)}
+let myName=store.get("name",""),res=store.get("res",{}),S=null,isHost=false,code="",client=null,online=false,lastLive=0,joined=false,busy="",err="",V={},found=[],foundMsg="",armed="";
+const P=i=>PIECES[i]||(S&&S.extra||[])[i-1000]||{c:"?",t:"?",y:0};
+const era=y=>y<1750?1:y<1820?2:y<1910?3:4;
+const yr=p=>(p.ca?"um ":"")+p.y;
+const pl=id=>S&&S.players.find(p=>p.id===id);
+const active=()=>S.players[S.turn];
+const fits=(tl,g,y)=>(g===0||P(tl[g-1]).y<=y)&&(g===tl.length||y<=P(tl[g]).y);
+const insert=(tl,i)=>{const y=P(i).y;let g=tl.findIndex(k=>P(k).y>y);if(g<0)g=tl.length;tl.splice(g,0,i)};
+const okUrl=u=>typeof u==="string"&&/^https:\/\/upload\.wikimedia\.org\//.test(u);
+const okPage=u=>typeof u==="string"&&/^https:\/\/(commons\.wikimedia|en\.wikipedia)\.org\//.test(u);
+
+/* ---------- Musik von Wikimedia Commons ---------- */
+const VP="&prop=videoinfo&viprop=url|derivatives|extmetadata&viextmetadatafilter=Artist|LicenseShortName";
+const plain=h=>(new DOMParser().parseFromString(String(h||""),"text/html").body.textContent||"").replace(/\s+/g," ").trim().slice(0,90);
+async function api(host,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(`https://${host}/w/api.php?action=query&format=json&formatversion=2&origin=*${q}`,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+function info(p){const v=p&&p.videoinfo&&p.videoinfo[0];if(!v||!okUrl(v.url))return null;const url=v.url.split("?")[0],m=(v.derivatives||[]).find(d=>/mpeg|mp3/.test((d.type||"")+(d.transcodekey||""))&&okUrl(d.src));
+const mp3=m?m.src:/\.mp3$/i.test(url)?url:url.replace(/(\/wikipedia\/[a-z]+)\/(.\/..\/)([^/]+)$/,"$1/transcoded/$2$3/$3.mp3"),x=v.extmetadata||{};
+return{u:[...new Set([mp3,url])],a:plain(x.Artist&&x.Artist.value),l:plain(x.LicenseShortName&&x.LicenseShortName.value),p:v.descriptionurl}}
+async function lookup(host,files){const out={};await Promise.all(Array.from({length:Math.ceil(files.length/14)},(_,i)=>files.slice(i*14,i*14+14)).map(async b=>{
+const j=await api(host,VP+"&redirects=1&titles="+encodeURIComponent(b.map(f=>"File:"+f).join("|"))),q=j.query||{},map={};(q.normalized||[]).concat(q.redirects||[]).forEach(r=>map[r.from]=r.to);
+const by={};(q.pages||[]).forEach(p=>by[p.title]=p);b.forEach(f=>{let t="File:"+f,n=0;while(map[t]&&n++<5)t=map[t];const r=info(by[t]);if(r)out[f]=r})}));return out}
+async function resolveAll(){const need=PIECES.map(p=>p.f).filter(f=>!res[f]);if(!need.length)return;const a=await lookup("commons.wikimedia.org",need);Object.assign(res,a);
+const miss=need.filter(f=>!a[f]);if(miss.length)try{Object.assign(res,await lookup("en.wikipedia.org",miss))}catch(e){}store.set("res",res)}
+const srcOf=i=>i>=1000?P(i).r:res[P(i).f];
+const pool=()=>PIECES.map((_,i)=>i).filter(i=>res[PIECES[i].f]).concat((S&&S.extra||[]).map((_,i)=>1000+i));
+let queue=[],loaded="";
+function setTrack(urls){const k=urls.join("|");if(k===loaded)return;loaded=k;audio.pause();audio.removeAttribute("src");queue=[...urls];V.aerr=false}
+async function toggle(){if(!audio.paused){audio.pause();return}if(!audio.getAttribute("src")){const n=queue.shift();if(!n){V.aerr=true;return render()}audio.src=n}try{await audio.play()}catch(e){if(e.name==="NotSupportedError")nextSrc()}}
+function nextSrc(){const n=queue.shift();if(n){audio.src=n;audio.play().catch(()=>{})}else{V.aerr=true;audio.removeAttribute("src");render()}}
+audio.addEventListener("error",()=>{if(audio.getAttribute("src"))nextSrc()});
+["play","pause","ended","waiting","playing"].forEach(e=>audio.addEventListener(e,paintPlay));audio.addEventListener("timeupdate",paintPlay);
+const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+function paintPlay(){const b=document.getElementById("pl");if(!b)return;const on=!audio.paused,k=on?"pause":"play";if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=ICON[k];b.setAttribute("aria-label",on?"Pause":"Abspielen")}
+const i=document.getElementById("pbi");if(i&&audio.duration)i.style.width=Math.min(100,audio.currentTime/audio.duration*100)+"%"}
+
+/* ---------- Spielleitung (läuft nur auf dem Gerät, das das Spiel eröffnet hat) ---------- */
+let full=null;
+function pub(){if(!isHost||!full)return;full.ts=Date.now();store.set("host",full);S=view(full);if(client&&client.connected)client.publish(ROOT+code+"/s",JSON.stringify(S),{retain:true,qos:1})}
+function view(f){const o=Object.assign({},f);delete o.deck;const open=f.phase==="reveal"||f.phase==="end";if(!open)delete o.cur;if(!open)delete o.credit;if(f.sound!=="all")delete o.urls;o.extra=(f.extra||[]).map(x=>({c:x.c,t:x.t,y:x.y}));return o}
+function hostDo(fn){S=full;fn();pub();render()}
+function newGame(){full={code,phase:"lobby",players:[],turn:0,target:7,sound:"host",round:0,deck:[],extra:store.get("extra",[])}}
+function draw(){if(!full.deck.length){const used=new Set(full.players.flatMap(p=>p.tl));used.add(full.cur);full.deck=shuffle(pool().filter(i=>!used.has(i)))}return full.deck.pop()}
+function addPlayer(id,name){const p={id,name,tl:[],chips:2};if(full.phase!=="lobby"&&full.phase!=="end"){const c=draw();if(c!=null)p.tl=[c]}full.players.push(p)}
+function startGame(){full.deck=[];full.cur=null;full.players.forEach(p=>{p.tl=[];p.chips=2});full.deck=shuffle(pool());full.players=shuffle(full.players);full.players.forEach(p=>p.tl=[draw()]);full.turn=-1;nextRound()}
+function nextRound(stay){if(full.players.some(p=>p.tl.length>=full.target)||!full.players.length){full.phase=full.players.length?"end":"lobby";return}
+if(!stay)full.turn=(full.turn+1)%full.players.length;full.turn=full.turn%full.players.length;newPiece()}
+function newPiece(){const c=draw();if(c==null){full.phase="end";return}full.cur=c;full.phase="guess";full.round++;full.gap=null;full.steals=[];full.passed=[];full.result=null;full.pick=null;
+const r=srcOf(c);full.urls=r.u;full.credit={a:r.a,l:r.l,p:r.p};const me=P(c),near=[...new Set(PIECES.concat(full.extra).filter(x=>x.c!==me.c).sort((a,b)=>Math.abs(a.y-me.y)-Math.abs(b.y-me.y)).map(x=>x.c))].slice(0,8);full.quiz=shuffle([me.c,...shuffle(near).slice(0,3)])}
+const eligible=()=>full.players.filter((p,i)=>i!==full.turn&&p.chips>0&&!full.steals.some(s=>s.id===p.id)&&!full.passed.includes(p.id));
+function reveal(){const a=full.players[full.turn],y=P(full.cur).y,ok=fits(a.tl,full.gap,y),quizOk=full.pick===P(full.cur).c;let w=null;
+if(ok)w=a;else{const s=full.steals.find(s=>fits(a.tl,s.gap,y));if(s)w=full.players.find(p=>p.id===s.id)||null}
+if(quizOk)a.chips=Math.min(MAXCHIP,a.chips+1);if(w)insert(w.tl,full.cur);full.result={ok,quizOk,w:w?w.id:null};full.phase="reveal"}
+function handle(m){if(!m||typeof m.id!=="string"||m.id.length>20||!full)return;S=full;const p=full.players.find(x=>x.id===m.id),act=full.players[full.turn];
+if(m.t==="join"){const n=String(m.name||"").trim().slice(0,24);if(!n)return;if(p){if(p.name===n){pub();return}p.name=n}else if(full.players.length<20)addPlayer(m.id,n);return done()}
+if(!p||m.r!==full.round)return;const mine=act&&act.id===p.id,g=Number.isInteger(m.gap)&&act&&m.gap>=0&&m.gap<=act.tl.length?m.gap:null;
+if(m.t==="lock"&&mine&&full.phase==="guess"&&g!=null){full.gap=g;full.pick=full.quiz.includes(m.pick)?m.pick:null;full.phase="steal";if(!eligible().length)reveal()}
+else if(m.t==="skip"&&mine&&full.phase==="guess"&&p.chips>=1){p.chips--;newPiece()}
+else if(m.t==="buy"&&mine&&full.phase==="guess"&&p.chips>=3){p.chips-=3;insert(p.tl,full.cur);full.result={ok:true,buy:true,w:p.id};full.phase="reveal"}
+else if(m.t==="steal"&&!mine&&full.phase==="steal"&&g!=null&&g!==full.gap&&p.chips>0&&eligible().includes(p)&&!full.steals.some(s=>s.gap===g)){p.chips--;full.steals.push({id:p.id,gap:g});if(!eligible().length)reveal()}
+else if(m.t==="pass"&&!mine&&full.phase==="steal"&&eligible().includes(p)){full.passed.push(p.id);if(!eligible().length)reveal()}
+else if(m.t==="next"&&mine&&full.phase==="reveal")nextRound();else return;done()}
+function done(){pub();render()}
+function removePlayer(id){const i=full.players.findIndex(p=>p.id===id);if(i<0)return;full.players.splice(i,1);if(full.phase==="lobby"||full.phase==="end")return;if(!full.players.length){full.phase="lobby";return}
+if(i<full.turn)full.turn--;else if(i===full.turn){if(full.phase==="reveal")full.turn--,nextRound();else nextRound(true)}else if(full.phase==="steal"&&!eligible().length)reveal()}
+function send(o){o.id=pid;if(isHost)return handle(o);if(!online){err="Keine Verbindung. Bitte gleich noch einmal versuchen.";return render()}err="";client.publish(ROOT+code+"/a",JSON.stringify(o),{qos:1})}
+
+/* ---------- Verbindung ---------- */
+function connect(){if(!window.mqtt){err="Die Verbindungstechnik konnte nicht geladen werden. Bitte Seite neu laden.";return}
+if(client)client.end(true);const cl=client=mqtt.connect(BROKER,{clientId:"ak"+rid(12),clean:true,keepalive:30,reconnectPeriod:2000,connectTimeout:8000});
+cl.on("connect",()=>{online=true;cl.subscribe(ROOT+code+(isHost?"/a":"/s"),{qos:1},()=>{if(isHost)pub();else if(joined)send({t:"join",name:myName});render()})});
+cl.on("close",()=>{if(online){online=false;render()}});cl.on("error",()=>{});
+cl.on("message",(t,b,pk)=>{if(cl!==client)return;let m;const s=b.toString();if(!isHost&&!s){S=null;V.closed=true;return render()}try{m=JSON.parse(s)}catch(e){return}if(isHost)return handle(m);if(!valid(m)||(S&&m.ts<S.ts))return;const same=S&&JSON.stringify({...S,ts:0})===JSON.stringify({...m,ts:0});
+if(!pk.retain)lastLive=Date.now();const was=V.stale;V.closed=false;S=m;V.stale=!lastLive;if(!same||was!==V.stale)render()})}
+function valid(m){return m&&typeof m.ts==="number"&&Array.isArray(m.players)&&["lobby","guess","steal","reveal","end"].includes(m.phase)&&m.players.every(p=>p&&typeof p.id==="string"&&Array.isArray(p.tl)&&p.tl.every(Number.isInteger)&&Number.isInteger(p.chips))&&Number.isInteger(m.turn)&&(m.phase==="lobby"||m.phase==="end"||!!m.players[m.turn])&&(m.phase!=="reveal"||(m.result&&Number.isInteger(m.cur)))}
+setInterval(()=>{if(isHost)pub();else if(S){if(joined&&!pl(pid)&&online&&!V.kick)send({t:"join",name:myName});const st=Date.now()-lastLive>25000;if(st!==!!V.stale){V.stale=st;render()}}},8000);
+let lock=null;async function awake(){try{if(navigator.wakeLock&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(isHost||joined)awake();if(client&&!client.connected)try{client.reconnect()}catch(e){}}});
+
+/* ---------- Ansicht ---------- */
+const chips=n=>`<span class="chips" role="img" aria-label="${n} Chips">${"<i></i>".repeat(Math.max(0,Math.min(MAXCHIP,n)))}</span>`;
+const note=(i,cls="")=>{const p=P(i);return `<div class="note ${cls}" style="--c:var(--e${era(p.y)})"><span class="y">${E(p.y)}</span><span><b>${E(p.t)}</b><span class="mute small">${E(p.c)}${p.ca?" · Jahr ungefähr":""}</span></span></div>`};
+function gapLabel(tl,g){return !tl.length?"Hier":g===0?`vor ${P(tl[0]).y}`:g===tl.length?`nach ${P(tl[g-1]).y}`:P(tl[g-1]).y===P(tl[g]).y?`auch ${P(tl[g]).y}`:`zwischen ${P(tl[g-1]).y} und ${P(tl[g]).y}`}
+function timeline(tl,o={}){let h="";for(let g=0;g<=tl.length;g++){const taken=(o.steals||[]).find(s=>s.gap===g);
+if(o.fixed===g)h+=`<div class="gap fix" style="text-align:center">${E(o.fixName)}: ${gapLabel(tl,g)}</div>`;else if(taken)h+=`<div class="gap fix" style="text-align:center">${E((pl(taken.id)||{}).name)}: ${gapLabel(tl,g)}</div>`;
+else if(o.pick)h+=`<button class="gap ${V.gap===g?"sel":""}" data-a="gap" data-g="${g}" aria-pressed="${V.gap===g}">${gapLabel(tl,g)}</button>`;if(g<tl.length)h+=note(tl[g],o.mark===tl[g]?"new":"")}return `<div class="tl">${h}</div>`}
+function player(){const can=isHost||(S.sound==="all"&&Array.isArray(S.urls));if(!can)return `<p class="mute">Die Musik läuft auf dem Gerät der Spielleitung.</p>`;
+return `<div class="play"><button id="pl" data-a="play" aria-label="Abspielen">${ICON.play}</button><div style="flex:1"><b>${V.aerr?"Diese Aufnahme lässt sich nicht abspielen.":"Aufnahme abspielen"}</b><div class="pb"><i id="pbi"></i></div></div></div>${V.aerr&&isHost&&S.phase==="guess"?`<button class="btn" data-a="swap">Anderes Stück nehmen</button>`:""}`}
+const score=()=>`<div class="score">${S.players.map((p,i)=>`<div class="${i===S.turn&&S.phase!=="end"?"now":""}"><b>${E(p.name)}</b>${p.tl.length} von ${E(S.target)} ${chips(p.chips)}</div>`).join("")}</div>`;
+const RULES=`<ol><li>Alle hören dasselbe Stück. Wer dran ist, ordnet es auf der eigenen Zeitleiste ein: davor, dazwischen oder danach.</li><li>Stimmt die Stelle, bleibt die Karte liegen. Es zählt das Jahr, in dem das Werk fertig wurde.</li><li>Alle anderen dürfen Einspruch erheben und einen Chip auf eine andere Stelle setzen. Liegt die Person am Zug falsch und der Einspruch richtig, geht die Karte an den Einspruch.</li><li>Wer am Zug auch den Komponisten erkennt, bekommt einen Chip dazu.</li><li>1 Chip tauscht das Stück. 3 Chips legen die Karte ohne Raten richtig ab.</li><li>Wer zuerst genug Karten gesammelt hat, gewinnt.</li></ol>`;
+function home(){const h=store.get("host",null);return `<main><header><h1>Anno Klassik</h1><p class="mute" style="margin-top:8px">Musik hören, Jahr schätzen, einordnen. Klassik ab 1600.</p></header>
+${err?`<p class="warn" role="alert">${E(err)}</p>`:""}
+<section class="card"><h2>Mitspielen</h2><label>Spielcode<input id="cd" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn pri wide" data-a="go">Zum Spiel</button></section>
+<section class="card"><h2>Spiel leiten</h2><p class="mute">Dieses Gerät spielt die Musik ab und muss während des Spiels geöffnet bleiben. Du kannst trotzdem mitspielen.</p>${h?`<button class="btn pri wide" data-a="resume">Spiel ${E(h.code)} fortsetzen</button>`:""}<button class="btn wide" data-a="new" ${busy?"disabled":""}>${busy?E(busy):"Neues Spiel eröffnen"}</button></section>
+<section class="card"><h2>So geht’s</h2>${RULES}</section></main>`}
+function joinCard(){return `<section class="card"><h2>${isHost?"Selbst mitspielen":"Wie heißt du?"}</h2><label>Name oder Team<input id="nm" maxlength="24" autocomplete="given-name" value="${E(myName)}"></label><button class="btn ${isHost?"":"pri"} wide" data-a="join">Mitspielen</button></section>`}
+function lobby(){const link=location.origin+location.pathname+"#"+code;let qr="";if(isHost&&window.qrcode)try{const q=qrcode(0,"M");q.addData(link);q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}
+return `<header class="top"><h2>Anno Klassik</h2><span class="mute">${E(code)}</span></header>
+${isHost?`<section class="card"><h2>Alle mit dem Handy scannen</h2>${qr?`<div class="qr">${qr}</div>`:""}<div><p class="mute small">Oder diesen Code eingeben</p><p class="code">${E(code)}</p></div><button class="btn sm" data-a="copy">${V.copied?"Link kopiert":"Link kopieren"}</button></section>`:""}
+${pl(pid)?"":joinCard()}
+<section class="card"><h2>${S.players.length} ${S.players.length===1?"Person ist":"Personen sind"} dabei</h2>${S.players.map(p=>`<div class="row sp"><b>${E(p.name)}</b>${isHost?`<button class="btn sm" data-a="kick" data-id="${E(p.id)}">Entfernen</button>`:""}</div>`).join("")||`<p class="mute">Noch niemand. Sobald jemand beitritt, erscheint der Name hier.</p>`}${!isHost&&pl(pid)?`<p class="mute">Du bist dabei. Es geht los, sobald die Spielleitung startet.</p>`:""}</section>
+${isHost?`<section class="card"><h2>Einstellungen</h2><label>Karten zum Sieg<select id="tg">${[5,7,10].map(n=>`<option value="${n}" ${n===S.target?"selected":""}>${n} Karten${n===5?" (kurz, ab 6 Personen)":n===10?" (lang)":""}</option>`).join("")}</select></label><label>Musik<select id="sd"><option value="host" ${S.sound==="host"?"selected":""}>nur auf diesem Gerät</option><option value="all" ${S.sound==="all"?"selected":""}>auf jedem Handy abspielbar</option></select></label></section>
+<section class="card"><h2>${pool().length} Stücke</h2><p class="mute small">Sie reichen von ${Math.min(...pool().map(i=>P(i).y))} bis ${Math.max(...pool().map(i=>P(i).y))}. Nach 1930 gibt es kaum freie Aufnahmen. Hier kannst du neuere Werke von Wikimedia Commons ergänzen.</p>
+<details ${V.more?"open":""} id="more"><summary>Stücke ergänzen</summary><div><label>Suche nach Werk oder Komponist<input id="q"></label><button class="btn" data-a="find">Suchen</button>${foundMsg?`<p class="mute">${E(foundMsg)}</p>`:""}
+${found.map((x,i)=>`<div class="li"><b style="overflow-wrap:anywhere">${E(x.title)}</b><p class="mute small">${E(x.r.a)} ${E(x.r.l)}</p><div class="row" style="margin-top:8px"><button class="btn sm" data-a="hear" data-i="${i}">Anhören</button><button class="btn sm" data-a="choose" data-i="${i}">Übernehmen</button></div>${V.sel===i?`<div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><label>Komponist<input id="xc" maxlength="60"></label><label>Titel<input id="xt" maxlength="80"></label><label>Jahr der Fertigstellung<input id="xy" inputmode="numeric" maxlength="4"></label><button class="btn pri" data-a="add" data-i="${i}">Zum Spiel hinzufügen</button></div>`:""}</div>`).join("")}
+${full.extra.map((x,i)=>`<div class="row sp li"><span>${x.y} · ${E(x.c)}: ${E(x.t)}</span><button class="btn sm" data-a="unadd" data-i="${i}">Entfernen</button></div>`).join("")}</div></details></section>`:""}
+<details class="card"><summary>Spielregeln</summary><div>${RULES}</div></details>`}
+function table(){const a=active(),me=pl(pid),mine=a.id===pid;let h=score();
+if(S.phase==="guess"){h+=`<section class="card"><h2>${mine?"Du bist dran":E(a.name)+" ist dran"}</h2>${player()}</section>`;
+if(mine)h+=`<section class="card"><h3>Wer hat es komponiert?</h3><p class="mute small">Freiwillig. Richtig geraten bringt einen Chip.</p><div class="opts">${(S.quiz||[]).map(c=>`<button class="btn ${V.pick===c?"on":""}" data-a="pick" data-c="${E(c)}" aria-pressed="${V.pick===c}">${E(c)}</button>`).join("")}</div></section><h3>Wo gehört das Stück hin?</h3>${timeline(a.tl,{pick:true})}
+<div class="row"><button class="btn sm" data-a="skip" ${me.chips<1?"disabled":""}>Stück tauschen (1 Chip)</button><button class="btn sm" data-a="buy" ${me.chips<3?"disabled":""}>Sicher ablegen (3 Chips)</button></div>`;
+else h+=`<h3>Zeitleiste von ${E(a.name)}</h3>${timeline(a.tl)}`}
+else if(S.phase==="steal"){const did=S.steals.some(s=>s.id===pid),pass=(S.passed||[]).includes(pid),can=me&&!mine&&!did&&!pass&&me.chips>0;
+h+=`<section class="card"><h2>${can?"Einspruch?":"Gleich wird aufgelöst"}</h2><p>${can?`${E(a.name)} hat sich entschieden. Glaubst du, das ist falsch? Dann setz einen Chip auf eine andere Stelle.`:did?"Dein Einspruch ist gesetzt.":"Die anderen können jetzt Einspruch erheben."}</p>${player()}</section>${timeline(a.tl,{pick:can,fixed:S.gap,fixName:mine?"Du":a.name,steals:S.steals})}`}
+else{const r=S.result,p=P(S.cur),w=pl(r.w),c=S.credit||{};h+=`<section class="card"><p class="big" style="color:var(--e${era(p.y)})">${E(yr(p))}</p><div><h2>${E(p.t)}</h2><p class="mute">${E(p.c)}</p></div>
+<p><b class="${w?"good":"bad"}">${r.buy?`${E(a.name)} legt die Karte für 3 Chips sicher ab.`:r.ok?`Richtig! Die Karte bleibt bei ${E(a.name)}.`:w?`Falsch eingeordnet. Die Karte geht an ${E(w.name)}.`:"Falsch eingeordnet. Niemand bekommt die Karte."}</b></p>${r.quizOk?`<p class="good">Komponist erkannt: 1 Chip für ${E(a.name)}.</p>`:""}${player()}
+<p class="mute small">Aufnahme: ${E(c.a||"siehe Quelle")}${c.l?", "+E(c.l):""}${okPage(c.p)?`, <a href="${E(c.p)}" target="_blank" rel="noopener">Wikimedia</a>`:""}</p></section><h3>Zeitleiste von ${E((w||a).name)}</h3>${timeline((w||a).tl,{mark:S.cur})}`}
+if(me&&!mine&&!(S.phase==="reveal"&&S.result.w===pid))h+=`<details class="card"><summary>Meine Zeitleiste (${me.tl.length})</summary><div>${timeline(me.tl)}</div></details>`;
+if(!me)h+=joinCard();return h}
+function endView(){const r=[...S.players].sort((a,b)=>b.tl.length-a.tl.length||b.chips-a.chips),w=r[0];return `<section class="card"><p class="mute">Gewonnen hat</p><h1>${E(w?w.name:"–")}</h1><p>${w?w.tl.length:0} Karten richtig eingeordnet</p></section><section class="card"><h2>Endstand</h2>${r.map((p,i)=>`<div class="row sp"><span>${i+1}. <b>${E(p.name)}</b></span><span>${p.tl.length} Karten</span></div>`).join("")}</section>${w?`<h3>Zeitleiste von ${E(w.name)}</h3>${timeline(w.tl)}`:""}`}
+function hostTools(){if(!isHost)return"";return `<details class="card" id="tools"><summary>Spielleitung · Code ${E(code)}</summary><div>${S.phase!=="lobby"?S.players.map(p=>`<div class="row sp"><b>${E(p.name)}</b><button class="btn sm" data-a="kick" data-id="${E(p.id)}">Entfernen</button></div>`).join(""):""}${S.phase!=="lobby"?`<button class="btn" data-a="tolobby">Zurück zum Startraum</button>`:""}<button class="btn" data-a="quit">${armed==="quit"?"Wirklich beenden? Der Spielstand geht verloren":"Spiel beenden"}</button></div></details>`}
+function bar(){let b="";const a=S.players[S.turn],mine=a&&a.id===pid,me=pl(pid);
+if(S.phase==="lobby"&&isHost)b=`<button class="btn pri" data-a="start" ${S.players.length<1||pool().length<S.players.length+5?"disabled":""}>Spiel starten</button>`;
+if(S.phase==="guess"){if(mine)b=`<button class="btn pri" data-a="lock" ${V.gap==null?"disabled":""}>${V.gap==null?"Stelle auswählen":"Festlegen: "+gapLabel(a.tl,V.gap)}</button>`;else if(isHost)b=`<button class="btn" data-a="over">${E(a.name)} überspringen</button>`}
+if(S.phase==="steal"){if(me&&!mine&&me.chips>0&&!S.steals.some(s=>s.id===pid)&&!(S.passed||[]).includes(pid))b=`<button class="btn" data-a="pass">Kein Einspruch</button><button class="btn pri" data-a="steal" ${V.gap==null?"disabled":""}>Chip setzen</button>`;else if(isHost)b=`<button class="btn pri" data-a="reveal">Jetzt auflösen</button>`}
+if(S.phase==="reveal"&&(mine||isHost))b=`<button class="btn pri" data-a="next">Weiter</button>`;if(S.phase==="end"&&isHost)b=`<button class="btn pri" data-a="start">Noch eine Runde</button>`;
+return b?`<nav class="bar"><div>${b}</div></nav>`:""}
+let lastKey="";
+function render(){const keep={},foc=document.activeElement&&document.activeElement.id;app.querySelectorAll("input[id]").forEach(i=>keep[i.id]=i.value);const open=[...app.querySelectorAll("details")].filter(d=>d.open).map(d=>d.querySelector("summary").textContent.replace(/\d+/g,""));
+if(isHost&&full)S=view(full);let key="home";
+if(!code)app.innerHTML=home();
+else if(!S)app.innerHTML=`<main><h1>Anno Klassik</h1><section class="card"><h2>${V.closed?"Das Spiel ist beendet":"Spiel "+E(code)+" wird gesucht …"}</h2><p class="mute">${V.closed?"":online?"Wenn hier länger nichts passiert, stimmt der Code nicht oder das Gerät der Spielleitung ist nicht geöffnet.":"Verbindung wird aufgebaut."}</p><button class="btn" data-a="home">Zur Startseite</button></section></main>`;
+else{key=S.phase+S.round;if(V.key!==key){V.key=key;V.gap=null;V.pick=null;if(S.phase==="guess")V.aerr=false}
+const u=isHost?full.urls:S.urls;if(S.phase!=="lobby"&&S.phase!=="end"&&Array.isArray(u)&&u.every(okUrl))setTrack(u);else if(S.phase==="end")audio.pause();
+app.innerHTML=`<main>${!online?`<p class="warn" role="status">Verbindung wird aufgebaut …</p>`:!isHost&&V.stale?`<p class="warn" role="status">Das Gerät der Spielleitung antwortet nicht. Dort muss die Seite geöffnet und der Bildschirm an sein.</p>`:""}${err?`<p class="warn" role="alert">${E(err)}</p>`:""}${S.phase==="lobby"?lobby():S.phase==="end"?endView():table()}${hostTools()}</main>${bar()}`}
+app.querySelectorAll("input[id]").forEach(i=>{if(keep[i.id]!=null&&keep[i.id]!=="")i.value=keep[i.id]});app.querySelectorAll("details").forEach(d=>{if(open.includes(d.querySelector("summary").textContent.replace(/\d+/g,"")))d.open=true});
+if(foc&&document.getElementById(foc))document.getElementById(foc).focus({preventScroll:true});if(key!==lastKey){lastKey=key;scrollTo(0,0)}paintPlay()}
+
+/* ---------- Bedienung ---------- */
+const val=id=>(document.getElementById(id)||{}).value||"";
+function enter(c,host){code=c;isHost=host;S=null;V={};err="";online=false;lastLive=0;loaded="";joined=store.get("joined","")===c;history.replaceState(null,"","#"+c);if(host||joined)awake();connect();render()}
+function leave(){if(client)client.end(true);client=null;code="";S=null;full=null;isHost=false;joined=false;V={};err="";audio.pause();loaded="";history.replaceState(null,"",location.pathname);render()}
+async function prepare(){busy="Musik wird geprüft …";err="";render();try{await resolveAll()}catch(e){err="Wikimedia ist gerade nicht erreichbar. Bitte Internet prüfen und noch einmal versuchen."}busy="";const ok=PIECES.filter(p=>res[p.f]).length;if(!err&&ok<20)err="Es wurden zu wenige Aufnahmen gefunden. Bitte später noch einmal versuchen.";return ok>=20}
+async function search(){const q=val("q").trim();if(!q)return;foundMsg="Suche läuft …";found=[];V.more=true;V.sel=null;render();try{const j=await api("commons.wikimedia.org",VP+"&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="+encodeURIComponent("filetype:audio "+q));
+found=((j.query||{}).pages||[]).sort((a,b)=>a.index-b.index).map(p=>({title:p.title.replace(/^File:/,""),r:info(p)})).filter(x=>x.r);foundMsg=found.length?"":"Nichts gefunden."}catch(e){foundMsg="Die Suche hat nicht geklappt. Bitte noch einmal versuchen."}render()}
+app.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,r=S?S.round:0;if(a!=="quit")armed="";
+if(a==="go"){const c=val("cd").toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==6){err="Der Spielcode hat 6 Buchstaben.";return render()}const h=store.get("host",null);if(h&&h.code===c){if(!await prepare())return render();full=h;return enter(c,true)}return enter(c,false)}
+if(a==="new"){if(!await prepare())return render();code=rid(6);newGame();return enter(code,true)}
+if(a==="resume"){if(!await prepare())return render();full=store.get("host",null);return enter(full.code,true)}
+if(a==="home")return leave();
+if(a==="join"){const n=val("nm").trim();if(!n){err="Bitte einen Namen eintragen.";return render()}myName=n;store.set("name",n);joined=true;V.kick=false;store.set("joined",code);err="";awake();return send({t:"join",name:n})}
+if(a==="play")return toggle();
+if(a==="gap"){V.gap=+b.dataset.g;return render()}if(a==="pick"){V.pick=V.pick===b.dataset.c?null:b.dataset.c;return render()}
+if(a==="lock")return send({t:"lock",gap:V.gap,pick:V.pick,r});if(a==="steal")return send({t:"steal",gap:V.gap,r});
+if(a==="next"&&isHost)return hostDo(()=>nextRound());if(["skip","buy","pass","next"].includes(a))return send({t:a,r});
+if(!isHost)return;
+if(a==="copy"){try{await navigator.clipboard.writeText(location.origin+location.pathname+"#"+code);V.copied=true;render()}catch(e){}return}
+if(a==="start")return hostDo(startGame);if(a==="reveal")return hostDo(()=>{if(full.phase==="steal")reveal()});if(a==="over")return hostDo(()=>nextRound());if(a==="swap")return hostDo(newPiece);
+if(a==="kick")return hostDo(()=>removePlayer(b.dataset.id));if(a==="tolobby")return hostDo(()=>{full.phase="lobby";full.players.forEach(p=>p.tl=[]);audio.pause()});
+if(a==="quit"){if(armed!=="quit"){armed="quit";return render()}armed="";store.set("host",null);if(client&&client.connected){const c=client;client=null;c.publish(ROOT+code+"/s","",{retain:true,qos:1},()=>c.end())}return leave()}
+if(a==="find")return search();if(a==="hear"){setTrack(found[+b.dataset.i].r.u);return toggle()}if(a==="choose"){V.more=true;V.sel=+b.dataset.i;return render()}
+if(a==="add"){const x=found[+b.dataset.i],c=val("xc").trim(),t=val("xt").trim(),y=+val("xy");if(!c||!t||!Number.isInteger(y)||y<1600||y>NOW){err=`Bitte Komponist, Titel und ein Jahr von 1600 bis ${NOW} eintragen.`;return render()}err="";found=[];V.sel=null;return hostDo(()=>{full.extra.push({c,t,y,r:x.r});store.set("extra",full.extra)})}
+if(a==="unadd")return hostDo(()=>{full.extra.splice(+b.dataset.i,1);store.set("extra",full.extra)})});
+app.addEventListener("change",e=>{if(!isHost)return;if(e.target.id==="tg")hostDo(()=>full.target=+e.target.value);if(e.target.id==="sd")hostDo(()=>full.sound=e.target.value)});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){const m={cd:"go",nm:"join",q:"find"}[e.target.id];if(m){e.preventDefault();app.querySelector(`[data-a="${m}"]`).click()}}});
+async function boot(){const c=location.hash.slice(1).toUpperCase();if(!/^[A-Z]{6}$/.test(c))return render();const h=store.get("host",null);if(h&&h.code===c){if(!await prepare())return render();full=h;return enter(c,true)}enter(c,false)}
+addEventListener("hashchange",()=>{if(location.hash.slice(1)!==code)boot()});
+boot();
+</script>
+</body>
+</html>
